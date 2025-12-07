@@ -1,0 +1,84 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+
+//
+// USER (Admin)
+//
+model User {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String    @unique
+  password  String
+  role      Role      @default(ADMIN)
+  posts     Post[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  resetToken    String?
+  resetExpires  DateTime?
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+//
+// POST (Blog / News)
+//
+model Post {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  slug        String     @unique
+  content     String
+  thumbnail   String?
+  categoryId  String?    @db.ObjectId
+  category    Category?  @relation(fields: [categoryId], references: [id])
+  authorId    String     @db.ObjectId
+  author      User       @relation(fields: [authorId], references: [id])
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+//
+// CATEGORY (optional but best for company blogs)
+//
+model Category {
+  id     String  @id @default(auto()) @map("_id") @db.ObjectId
+  name   String  @unique
+  posts  Post[]
+  projects  Project[]
+}
+
+//
+// PROJECT (Portfolio / Completed Projects)
+//
+model Project {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  slug        String     @unique
+  categoryId  String?    @db.ObjectId
+  category    Category?  @relation(fields: [categoryId], references: [id])
+  description String
+  client      String?
+  image       String?
+  url         String?
+  problem     String?
+  solution    String?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
